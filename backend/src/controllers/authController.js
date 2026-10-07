@@ -1,4 +1,7 @@
-import { registerValidationSchema } from "../validators/auth.validator.js";
+import {
+  registerValidationSchema,
+  loginValidationSchema,
+} from "../validators/auth.validator.js";
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
 
@@ -38,6 +41,48 @@ export const register = async (req, res) => {
 
   return res.status(201).json({
     message: "User registered successfully",
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+  });
+};
+export const login = async (req, res) => {
+  const result = loginValidationSchema.safeParse(req.body);
+
+  if (!result.success) {
+    return res.status(400).json({
+      message: "Validation failed",
+      errors: result.error.issues,
+    });
+  }
+
+  const { email, password } = result.data;
+
+  const user = await prisma.user.findUnique({
+    where: {
+      email,
+    },
+  });
+
+  if (!user) {
+    return res.status(401).json({
+      message: "Invalid email or password",
+    });
+  }
+
+  const passwordMatch = await bcrypt.compare(password, user.password);
+
+  if (!passwordMatch) {
+    return res.status(401).json({
+      message: "Invalid email or password",
+    });
+  }
+
+  return res.status(200).json({
+    message: "Login successful",
     user: {
       id: user.id,
       name: user.name,
