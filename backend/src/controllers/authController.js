@@ -4,6 +4,7 @@ import {
 } from "../validators/auth.validator.js";
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 export const register = async (req, res) => {
   const result = registerValidationSchema.safeParse(req.body);
@@ -81,8 +82,20 @@ export const login = async (req, res) => {
     });
   }
 
+  const token = jwt.sign(
+    {
+      userId: user.id,
+      role: user.role,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: "1d",
+    },
+  );
+
   return res.status(200).json({
     message: "Login successful",
+    token,
     user: {
       id: user.id,
       name: user.name,
