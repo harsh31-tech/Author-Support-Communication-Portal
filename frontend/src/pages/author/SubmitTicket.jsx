@@ -60,7 +60,7 @@ export default function SubmitTicket() {
       setError("");
 
       const response = await api.post("/author/tickets", {
-        bookId: form.bookId || undefined,
+        bookId: form.bookId || null,
         subject: form.subject.trim(),
         description: form.description.trim(),
       });
@@ -91,13 +91,7 @@ export default function SubmitTicket() {
   return (
     <div className="min-h-screen bg-canvas">
       <main className="mx-auto max-w-[850px] px-4 pb-16 pt-7 sm:px-6 lg:px-9">
-        <button
-          onClick={() => navigate("/author/tickets")}
-          className="mb-6 flex items-center gap-2 text-[11px] font-semibold text-muted hover:text-leaf"
-        >
-          <ArrowLeft size={15} />
-          Back to My Tickets
-        </button>
+      
 
         <section className="mb-7">
 

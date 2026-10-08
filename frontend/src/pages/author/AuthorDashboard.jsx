@@ -31,6 +31,7 @@ function Logo() {
 
 function Sidebar({ open, onClose, author }) {
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <>
       {open && (
@@ -98,7 +99,30 @@ function Sidebar({ open, onClose, author }) {
               Author {author.authorId}
             </small>
           </div>
-          <span className="text-xs font-bold">•••</span>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="rounded-md px-2 py-1 text-xs font-bold text-muted hover:bg-[#f1f3f1]"
+            >
+              •••
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 bottom-9 z-50 w-32 rounded-lg border border-line bg-white p-1 shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    localStorage.removeItem("token");
+                    navigate("/", { replace: true });
+                  }}
+                  className="w-full rounded-md px-3 py-2 text-left text-xs font-semibold text-red-600 hover:bg-red-50"
+                >
+                  Log out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </aside>
     </>

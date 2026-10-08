@@ -39,6 +39,23 @@ export const createTicket = async (req, res) => {
       }
     }
 
+    const existingTicket = await prisma.ticket.findFirst({
+      where: {
+        authorId: author.id,
+        bookId,
+        status: {
+          notIn: ["RESOLVED", "CLOSED"],
+        },
+      },
+    });
+
+    if (existingTicket) {
+      return res.status(409).json({
+        message: "This book already has an active support ticket.",
+        ticketId: existingTicket.ticketId,
+      });
+    }
+
     const ticket = await prisma.ticket.create({
       data: {
         ticketId: `BL-${Date.now()}`,

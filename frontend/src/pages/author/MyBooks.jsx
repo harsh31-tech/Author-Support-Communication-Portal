@@ -90,10 +90,6 @@ function BookCard({ book }) {
           </div>
         </div>
 
-        <ChevronRight
-          size={18}
-          className="mt-1 hidden shrink-0 sm:block"
-        />
       </div>
 
       {/* Royalty Information */}

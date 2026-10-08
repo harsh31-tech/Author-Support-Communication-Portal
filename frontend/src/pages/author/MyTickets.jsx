@@ -1,6 +1,7 @@
 import { ChevronRight, Ticket } from "lucide-react";
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
+import { useNavigate } from "react-router-dom";
 
 function StatusBadge({ status }) {
   const styles = {
@@ -68,6 +69,7 @@ function TicketCard({ ticket, onClick }) {
 }
 
 export default function MyTickets() {
+    const navigate = useNavigate();
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -145,7 +147,7 @@ export default function MyTickets() {
                 key={ticket.id}
                 ticket={ticket}
                 onClick={() => {
-                  console.log("OPEN TICKET:", ticket.ticketId);
+                  navigate(`/author/tickets/${ticket.ticketId}`)
                 }}
               />
             ))
