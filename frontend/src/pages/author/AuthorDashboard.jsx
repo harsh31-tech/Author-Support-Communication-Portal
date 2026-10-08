@@ -13,7 +13,6 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
 
-
 function Logo() {
   return (
     <div className="flex items-center gap-2.5 px-2 pb-7">
@@ -71,10 +70,22 @@ function Sidebar({ open, onClose, author }) {
           >
             My Books
           </NavItem>
-          <NavItem icon={<Ticket size={19} />} count="2">
+          <NavItem
+            icon={<Ticket size={19} />}
+            onClick={() => {
+              navigate("/author/tickets");
+            }}
+          >
             My Tickets
           </NavItem>
-          <NavItem icon={<Plus size={19} />}>Submit Support Query</NavItem>
+          <NavItem
+            icon={<Plus size={19} />}
+            onClick={() => {
+              navigate("/author/tickets/new");
+            }}
+          >
+            Submit Support Query
+          </NavItem>
         </nav>
 
         <div className="mt-auto flex items-center gap-2.5 border-t border-[#ebefec] px-2 pt-[15px]">
@@ -143,9 +154,11 @@ function MetricCard({ title, value, note, icon, warm, positive }) {
 }
 
 function BooksPanel({ books }) {
+  const navigate = useNavigate();
   return (
     <section className="rounded-[10px] border border-line bg-white shadow-[0_1px_2px_rgba(18,33,24,.04),0_8px_24px_rgba(18,33,24,.035)]">
       <PanelHeader
+        onClick={() => navigate("/author/books")}
         title="Your books"
         subtitle="Publishing progress and performance"
         action="View all →"
@@ -197,8 +210,6 @@ function BooksPanel({ books }) {
                 </em>
               </div>
             </div>
-
-            <ChevronRight size={18} className="shrink-0" />
           </button>
         ))}
       </div>
@@ -206,7 +217,7 @@ function BooksPanel({ books }) {
   );
 }
 
-function PanelHeader({ title, subtitle, action }) {
+function PanelHeader({ title, subtitle, action, onClick }) {
   return (
     <div className="flex items-center justify-between px-5 py-[18px]">
       <div>
@@ -214,7 +225,9 @@ function PanelHeader({ title, subtitle, action }) {
         <p className="mt-1 text-[11px] text-muted">{subtitle}</p>
       </div>
       {action && (
-        <button className="text-[11px] font-bold text-leaf">{action}</button>
+        <button onClick={onClick} className="text-[11px] font-bold text-leaf">
+          {action}
+        </button>
       )}
     </div>
   );
@@ -230,13 +243,9 @@ function Legend({ color, label, value }) {
   );
 }
 
-const tickets = [
-  ["Royalty statement for Q2", "BL-2841", "In Progress", "progress"],
-  ["Book unavailable on Amazon", "BL-2837", "Open", "open"],
-  ["Color mismatch on cover proof", "BL-2829", "In Progress", "progress"],
-];
+function TicketsPanel({ tickets }) {
+  const navigate = useNavigate();
 
-function TicketsPanel() {
   return (
     <section className="overflow-hidden rounded-[10px] border border-line bg-white shadow-[0_1px_2px_rgba(18,33,24,.04),0_8px_24px_rgba(18,33,24,.035)]">
       <PanelHeader
@@ -244,47 +253,81 @@ function TicketsPanel() {
         subtitle="Updates from the BookLeaf team"
       />
 
-      {tickets.map(([title, meta, status, type]) => (
-        <button
-          key={title}
-          className="flex w-full items-center gap-3 border-t border-[#ebefec] px-3 py-3 text-left hover:bg-[#fafcfb] sm:px-5"
-        >
-          <span className="grid h-[31px] w-[31px] shrink-0 place-items-center rounded-lg bg-canvas text-muted">
-            <Ticket size={15} />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <strong className="text-xs">{title}</strong>
-            <small className="mt-1 text-[10px] text-muted">{meta}</small>
-          </span>
-          <span
-            className={`hidden rounded-full px-2.5 py-1 text-[10px] font-bold sm:block ${
-              type === "open"
-                ? "bg-blue-soft text-blue"
-                : "bg-[#f1edfa] text-[#6b568a]"
-            }`}
+      {tickets.length > 0 ? (
+        tickets.slice(0, 3).map((ticket) => (
+          <button
+            key={ticket.id}
+            onClick={() => navigate(`/author/tickets/${ticket.ticketId}`)}
+            className="flex w-full items-center gap-3 border-t border-[#ebefec] px-3 py-3 text-left hover:bg-[#fafcfb] sm:px-5"
           >
-            {status}
-          </span>
-          <ChevronRight size={17} />
-        </button>
-      ))}
+            <span className="grid h-[31px] w-[31px] shrink-0 place-items-center rounded-lg bg-canvas text-muted">
+              <Ticket size={15} />
+            </span>
+
+            <span className="flex min-w-0 flex-1 flex-col">
+              <strong className="truncate text-xs">{ticket.subject}</strong>
+
+              <small className="mt-1 text-[10px] text-muted">
+                {ticket.ticketId}
+                {" · "}
+                {ticket.book ? ticket.book.title : "General / Account Level"}
+              </small>
+            </span>
+
+            <span
+              className={`hidden rounded-full px-2.5 py-1 text-[10px] font-bold sm:block ${
+                ticket.status === "OPEN"
+                  ? "bg-blue-soft text-blue"
+                  : ticket.status === "IN_PROGRESS"
+                    ? "bg-[#f1edfa] text-[#6b568a]"
+                    : ticket.status === "RESOLVED"
+                      ? "bg-leaf-soft text-leaf"
+                      : "bg-[#f1f1f1] text-muted"
+              }`}
+            >
+              {ticket.status === "IN_PROGRESS"
+                ? "In Progress"
+                : ticket.status.charAt(0) +
+                  ticket.status.slice(1).toLowerCase()}
+            </span>
+
+            <ChevronRight size={17} />
+          </button>
+        ))
+      ) : (
+        <div className="border-t border-[#ebefec] px-5 py-10 text-center">
+          <Ticket size={20} className="mx-auto text-muted" />
+
+          <p className="mt-2 text-xs font-semibold">No support tickets yet</p>
+
+          <p className="mt-1 text-[10px] text-muted">
+            Your support requests will appear here.
+          </p>
+        </div>
+      )}
     </section>
   );
 }
 
 export default function AuthorDashboard() {
+  const navigate = useNavigate();
+
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [tickets, setTickets] = useState([]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     const fetchDashboard = async () => {
       try {
-        const response = await api.get("/author/dashboard");
-        console.log("author repsonse :", response.data);
+        const dashboardResponse = await api.get("/author/dashboard");
+        const ticketsResponse = await api.get("/author/tickets");
+        console.log("author repsonse :", dashboardResponse.data);
+        console.log("author tickets repsonse :", ticketsResponse.data);
 
-        setDashboard(response.data);
+        setDashboard(dashboardResponse.data);
+        setTickets(ticketsResponse.data.tickets);
       } catch (error) {
         console.error("DASHBOARD ERROR:", error);
 
@@ -337,7 +380,10 @@ export default function AuthorDashboard() {
               </p>
             </div>
 
-            <button className="flex w-full items-center justify-center rounded-[7px] border border-leaf bg-leaf px-3.5 py-2.5 text-[13px] font-semibold text-white shadow-sm hover:bg-leaf-dark sm:w-auto">
+            <button
+              onClick={() => navigate("/author/tickets/new")}
+              className="flex w-full items-center justify-center rounded-[7px] border border-leaf bg-leaf px-3.5 py-2.5 text-[13px] font-semibold text-black shadow-sm hover:bg-leaf-dark sm:w-auto"
+            >
               <Plus size={17} className="mr-1.5" />
               Submit support query
             </button>
@@ -353,7 +399,6 @@ export default function AuthorDashboard() {
             <MetricCard
               title="Copies sold"
               value={dashboard.stats.copiesSold.toLocaleString("en-IN")}
-              note="↑ 12.4% this quarter"
               positive
               icon={<TrendingUp size={17} />}
             />
@@ -372,7 +417,7 @@ export default function AuthorDashboard() {
 
           <section className="grid gap-[18px] xl:grid-cols-[2fr_1fr]">
             <BooksPanel books={dashboard.books} />
-            <TicketsPanel />
+            <TicketsPanel tickets={tickets} />
           </section>
         </main>
       </div>
