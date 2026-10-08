@@ -1,15 +1,14 @@
-import { includes } from "zod";
-import prisma from "../lib/prisma";
+import prisma from "../lib/prisma.js";
 
-const getAuthorDashboard = async (req, res) => {
+export const getAuthorDashboard = async (req, res) => {
   try {
     const userId = req.user.userId;
 
     const author = await prisma.author.findUnique({
       where: {
-        email,
+        userId,
       },
-      includes: {
+      include: {
         books: true,
       },
     });

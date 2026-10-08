@@ -1,5 +1,6 @@
 import express from "express";
 import authRoute from "./routes/authRoute.js";
+import authorRoute from "./routes/authorRoute.js";
 import cors from "cors";
 const app = express();
 
@@ -12,6 +13,8 @@ app.use(
 app.use(express.json());
 
 app.use("/api/auth", authRoute);
+
+app.use("/api/author", authorRoute);
 
 app.get("/", (req, res) => {
   res.json({
