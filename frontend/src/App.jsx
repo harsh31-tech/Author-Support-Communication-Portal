@@ -2,7 +2,8 @@ import React from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/SignUp";
-import Author from "./pages/author/Author";
+import AuthorDashboard from "./pages/author/AuthorDashboard";
+import MyBooks from "./pages/author/MyBooks";
 import Admin from "./pages/admin/Admin";
 const App = () => {
   return (
@@ -10,7 +11,8 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-        <Route path="/author" element={<Author />} />
+        <Route path="/author" element={<AuthorDashboard />} />
+        <Route path="/author/books" element={<MyBooks />} />
         <Route path="/admin" element={<Admin />} />
       </Routes>
     </BrowserRouter>

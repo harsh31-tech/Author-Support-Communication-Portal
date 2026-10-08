@@ -10,7 +10,9 @@ import {
   X,
 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
+
 
 function Logo() {
   return (
@@ -29,6 +31,7 @@ function Logo() {
 }
 
 function Sidebar({ open, onClose, author }) {
+  const navigate = useNavigate();
   return (
     <>
       {open && (
@@ -60,7 +63,14 @@ function Sidebar({ open, onClose, author }) {
           <NavItem icon={<Home size={19} />} active>
             Dashboard
           </NavItem>
-          <NavItem icon={<BookOpen size={19} />}>My Books</NavItem>
+          <NavItem
+            icon={<BookOpen size={19} />}
+            onClick={() => {
+              navigate("/author/books");
+            }}
+          >
+            My Books
+          </NavItem>
           <NavItem icon={<Ticket size={19} />} count="2">
             My Tickets
           </NavItem>
@@ -84,9 +94,10 @@ function Sidebar({ open, onClose, author }) {
   );
 }
 
-function NavItem({ icon, children, active, count }) {
+function NavItem({ icon, children, active, count, onClick }) {
   return (
     <button
+      onClick={onClick}
       className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-left ${
         active
           ? "bg-leaf-soft font-semibold text-leaf-dark"
@@ -261,7 +272,7 @@ function TicketsPanel() {
   );
 }
 
-export default function Author() {
+export default function AuthorDashboard() {
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -284,6 +295,8 @@ export default function Author() {
     };
     fetchDashboard();
   }, []);
+
+  useEffect(() => {}, []);
 
   if (loading) {
     return (

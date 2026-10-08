@@ -68,3 +68,45 @@ export const getAuthorDashboard = async (req, res) => {
 };
 
 
+export const getAuthorBooks = async (req, res) => {
+  try {
+    const userId = req.user.userId;
+
+    const author = await prisma.author.findUnique({
+      where: {
+        userId,
+      },
+      select: {
+        id: true,
+        authorId: true,
+        name: true,
+        books: {
+          orderBy: {
+            createdAt: "desc",
+          },
+        },
+      },
+    });
+
+    if (!author) {
+      return res.status(404).json({
+        message: "Author profile not found",
+      });
+    }
+
+    return res.status(200).json({
+      author: {
+        id: author.id,
+        authorId: author.authorId,
+        name: author.name,
+      },
+      books: author.books,
+    });
+  } catch (error) {
+    console.error("AUTHOR BOOKS ERROR:", error);
+
+    return res.status(500).json({
+      message: "Failed to load books",
+    });
+  }
+};
