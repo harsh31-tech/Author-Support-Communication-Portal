@@ -11,6 +11,29 @@ enum Role {
   ADMIN
 }
 
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum TicketCategory {
+  ROYALTY_PAYMENTS
+  ISBN_METADATA
+  PRINTING_QUALITY
+  DISTRIBUTION_AVAILABILITY
+  BOOK_STATUS_PRODUCTION
+  GENERAL_INQUIRY
+}
+
 model User {
   id           String   @id @default(cuid())
   name         String
@@ -21,6 +44,7 @@ model User {
   updatedAt    DateTime @updatedAt
 
   author       Author?
+  
 }
 
 model Author {
@@ -36,6 +60,7 @@ model Author {
   user        User?    @relation(fields: [userId], references: [id])
 
   books       Book[]
+  tickets Ticket[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -63,6 +88,43 @@ model Book {
   authorId               String
   author                 Author @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
+  tickets Ticket[]
+
   createdAt              DateTime @default(now())
   updatedAt              DateTime @updatedAt
+}
+
+model Ticket {
+  id          String   @id @default(cuid())
+  ticketId    String   @unique
+
+  subject     String
+  description String
+
+  status      TicketStatus   @default(OPEN)
+  priority    TicketPriority @default(MEDIUM)
+  category    TicketCategory @default(GENERAL_INQUIRY)
+
+  authorId    String
+  author      Author @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  bookId      String?
+  book        Book? @relation(fields: [bookId], references: [id], onDelete: SetNull)
+
+  messages    TicketMessage[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model TicketMessage {
+  id        String   @id @default(cuid())
+
+  message   String
+  isAdmin   Boolean  @default(false)
+
+  ticketId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
 }
