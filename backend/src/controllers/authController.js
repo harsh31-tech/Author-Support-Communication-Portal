@@ -18,37 +18,97 @@ export const register = async (req, res) => {
 
   const { name, email, password } = result.data;
 
-  const existingUser = await prisma.user.findUnique({
-    where: {
-      email,
-    },
-  });
+  try {
+    // 1. Find the author in the existing dataset
+    const author = await prisma.author.findUnique({
+      where: {
+        email,
+      },
+    });
 
-  if (existingUser) {
-    return res.status(409).json({
-      message: "Email already registered",
+    
+
+    // Author must exist in the dataset
+    if (!author) {
+      return res.status(403).json({
+        message: "Registration is only available for registered authors",
+      });
+    }
+
+    // 2. Check whether this author is already linked to a User
+    if (author.userId) {
+      return res.status(409).json({
+        message: "This author account has already been registered",
+      });
+    }
+
+    // 3. Check whether a User with this email already exists
+    const existingUser = await prisma.user.findUnique({
+      where: {
+        email,
+      },
+    });
+
+    // 4. If User already exists, connect it to the Author
+    if (existingUser) {
+      const user = await prisma.user.update({
+        where: {
+          id: existingUser.id,
+        },
+        data: {
+          author: {
+            connect: {
+              id: author.id,
+            },
+          },
+        },
+      });
+
+      return res.status(200).json({
+        message: "Existing user linked to author successfully",
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
+      });
+    }
+
+    // 5. If User doesn't exist, create a new one
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await prisma.user.create({
+      data: {
+        name,
+        email,
+        password: hashedPassword,
+        role: "AUTHOR",
+        author: {
+          connect: {
+            id: author.id,
+          },
+        },
+      },
+    });
+
+    return res.status(201).json({
+      message: "User registered successfully",
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    console.error("REGISTER ERROR:", error);
+
+    return res.status(500).json({
+      message: "Registration failed",
+      error: error.message,
     });
   }
-
-  const hashedPassword = await bcrypt.hash(password, 10);
-
-  const user = await prisma.user.create({
-    data: {
-      name,
-      email,
-      password: hashedPassword,
-    },
-  });
-
-  return res.status(201).json({
-    message: "User registered successfully",
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-    },
-  });
 };
 export const login = async (req, res) => {
   const result = loginValidationSchema.safeParse(req.body);
