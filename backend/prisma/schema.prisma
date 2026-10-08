@@ -1,12 +1,10 @@
 generator client {
-    provider = "prisma-client-js"
-    
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
 }
-
 
 enum Role {
   AUTHOR
@@ -14,11 +12,57 @@ enum Role {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  password  String
-  role      Role     @default(AUTHOR)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  password     String
+  role         Role     @default(AUTHOR)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  author       Author?
+}
+
+model Author {
+  id          String   @id @default(cuid())
+  authorId    String   @unique
+  name        String
+  email       String   @unique
+  phone       String
+  city        String
+  joinedDate  DateTime
+
+  userId      String?  @unique
+  user        User?    @relation(fields: [userId], references: [id])
+
+  books       Book[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Book {
+  id                    String   @id @default(cuid())
+  bookId                String   @unique
+  title                 String
+  isbn                  String
+  genre                 String
+  publicationDate       DateTime?
+  status                String
+  mrp                   Float?
+  authorRoyaltyPerCopy  Float?
+  totalCopiesSold       Int
+  totalRoyaltyEarned    Float
+  royaltyPaid           Float
+  royaltyPending        Float
+  lastRoyaltyPayoutDate DateTime?
+  printPartner          String?
+
+  availableOn            String[]
+
+  authorId               String
+  author                 Author @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 }
