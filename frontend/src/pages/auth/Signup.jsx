@@ -1,8 +1,11 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import api from "../../api/axios";
 
 const Signup = () => {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -10,6 +13,7 @@ const Signup = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -18,6 +22,36 @@ const Signup = () => {
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setLoading(true);
+    setError("");
+
+    try {
+      console.log("REGISTER REQUEST:", formData);
+
+      const response = await api.post("/auth/register", formData);
+
+      console.log("REGISTER STATUS:", response.status);
+      console.log("REGISTER RESPONSE:", response.data);
+
+      navigate("/");
+    } catch (error) {
+      console.error("REGISTER FAILED:", error);
+      console.error("STATUS:", error.response?.status);
+      console.error("DATA:", error.response?.data);
+      console.error("MESSAGE:", error.message);
+
+      setError(
+        error.response?.data?.message ||
+          "Unable to create account. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -114,7 +148,12 @@ const Signup = () => {
             </div>
 
             {/* ================= FORM ================= */}
-            <form className="flex flex-col gap-[17px]">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-[17px]">
+              {error && (
+                <div className="rounded-lg bg-red-50 px-3 py-2.5 text-[11px] text-red-600">
+                  {error}
+                </div>
+              )}
               {/* Name */}
               <div>
                 <label
@@ -203,7 +242,6 @@ const Signup = () => {
               <button
                 type="submit"
                 disabled={loading}
-                onClick={() => setLoading((prev) => !prev)}
                 className="mt-0.5 flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#2d6a4f] bg-[#2d6a4f] px-4 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#22543d] cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
