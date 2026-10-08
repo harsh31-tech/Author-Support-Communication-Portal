@@ -1,14 +1,18 @@
 import { Eye, AlertTriangle, EyeOff } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import api from "../../api/axios";
 
 const Login = () => {
-   const [formData, setFormData] = useState({
+  const navigate = useNavigate();
+
+  const [formData, setFormData] = useState({
     email: "",
     password: "",
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -17,6 +21,32 @@ const Login = () => {
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setLoading(true);
+    setError("");
+    try {
+      const response = await api.post("/auth/login", formData);
+      const { token, user } = response.data;
+
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+
+      if (user.role === "AUTHOR") {
+        navigate("/author");
+      } else if (user.role === "ADMIN") {
+        navigate("/admin");
+      }
+    } catch (error) {
+      setError(
+        error.response?.data?.message || "Unable to login. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -118,7 +148,12 @@ const Login = () => {
             </div>
 
             {/* ================= FORM ================= */}
-            <form className="flex flex-col gap-[17px]">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-[17px]">
+              {error && (
+                <div className="rounded-lg bg-red-50 px-3 py-2.5 text-[11px] text-red-600">
+                  {error}
+                </div>
+              )}
               {/* Email */}
               <div>
                 <label
@@ -151,13 +186,6 @@ const Login = () => {
                   >
                     Password
                   </label>
-
-                  <button
-                    type="button"
-                    className="text-[11px] font-semibold text-[#2d6a4f] hover:underline"
-                  >
-                    Forgot password?
-                  </button>
                 </div>
 
                 <div className="flex min-h-[50px] items-center rounded-lg border border-[#dfe5e1] bg-white px-3.5 transition focus-within:border-[#2d6a4f] focus-within:ring-4 focus-within:ring-[#2d6a4f]/10">
@@ -189,7 +217,7 @@ const Login = () => {
               </div>
 
               {/* Login button */}
-               {/* Login link */}
+              {/* Login link */}
               <p className="text-center text-[11px] text-[#66716b]">
                 Create an account?{" "}
                 <Link
@@ -203,7 +231,6 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={loading}
-                onClick={() => setLoading((prev) => !prev)}
                 className="mt-0.5 flex min-h-[44px] w-full items-center justify-center rounded-lg border border-[#2d6a4f] bg-[#2d6a4f] px-4 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#22543d] cursor-pointer disabled:cursor-not-allowed"
               >
                 {loading ? (
