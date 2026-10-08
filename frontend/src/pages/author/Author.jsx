@@ -9,64 +9,8 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
-import { useState } from "react";
-
-const books = [
-  {
-    initials: "TQH",
-    color: "bg-[#334a40]",
-    title: "The Quiet Horizon",
-    meta: "Literary Fiction · Published 18 Mar 2024",
-    status: "Published & Live",
-    statusClass: "bg-leaf-soft text-leaf",
-    detail: "1,284 copies sold",
-  },
-  {
-    initials: "ML",
-    color: "bg-[#836652]",
-    title: "Monsoon Letters",
-    meta: "Poetry · Published 02 Jun 2024",
-    status: "Published & Live",
-    statusClass: "bg-leaf-soft text-leaf",
-    detail: "647 copies sold",
-  },
-  {
-    initials: "AM",
-    color: "bg-[#4e6770]",
-    title: "A Map of Small Things",
-    meta: "Essays · Expected Oct 2024",
-    status: "Proofreading",
-    statusClass: "bg-[#f1edfa] text-[#6b568a]",
-    detail: "Stage 5 of 9",
-  },
-];
-
-const tickets = [
-  [
-    "Royalty statement for Q2",
-    "BL-2841 · Updated 18 min ago",
-    "In Progress",
-    "progress",
-  ],
-  [
-    "Book unavailable on Amazon",
-    "BL-2837 · Updated 2 hours ago",
-    "Open",
-    "open",
-  ],
-  [
-    "Color mismatch on cover proof",
-    "BL-2829 · Updated Yesterday",
-    "In Progress",
-    "progress",
-  ],
-];
-
-const activities = [
-  ["Royalty statement generated", "Q2 2025 · Today, 9:30 AM"],
-  ["Support response received", "Ticket BL-2841 · 18 min ago"],
-  ["Proofreading stage started", "A Map of Small Things · 16 Aug"],
-];
+import { useState, useEffect } from "react";
+import api from "../../api/axios";
 
 function Logo() {
   return (
@@ -84,7 +28,7 @@ function Logo() {
   );
 }
 
-function Sidebar({ open, onClose }) {
+function Sidebar({ open, onClose, author }) {
   return (
     <>
       {open && (
@@ -128,9 +72,9 @@ function Sidebar({ open, onClose }) {
             AM
           </div>
           <div className="flex min-w-0 flex-1 flex-col">
-            <strong className="text-xs">Aarav Mehta</strong>
+            <strong className="text-xs">{author.name}</strong>
             <small className="mt-0.5 text-[10px] text-muted">
-              Author ID BL-1048
+              Author {author.authorId}
             </small>
           </div>
           <span className="text-xs font-bold">•••</span>
@@ -187,7 +131,7 @@ function MetricCard({ title, value, note, icon, warm, positive }) {
   );
 }
 
-function BooksPanel() {
+function BooksPanel({ books }) {
   return (
     <section className="rounded-[10px] border border-line bg-white shadow-[0_1px_2px_rgba(18,33,24,.04),0_8px_24px_rgba(18,33,24,.035)]">
       <PanelHeader
@@ -199,28 +143,46 @@ function BooksPanel() {
       <div className="border-t border-[#ebefec]">
         {books.map((book) => (
           <button
-            key={book.title}
+            key={book.id}
             className="flex w-full items-center gap-3 border-b border-[#ebefec] px-3 py-3 text-left last:border-0 hover:bg-[#fafcfb] sm:px-5"
           >
-            <div
-              className={`grid h-[52px] w-10 shrink-0 place-items-center rounded-[3px_6px_6px_3px] text-[10px] font-semibold tracking-wider text-white shadow-sm ${book.color}`}
-            >
-              {book.initials}
+            <div className="grid h-[52px] w-10 shrink-0 place-items-center rounded-[3px_6px_6px_3px] bg-leaf text-[10px] font-semibold tracking-wider text-white shadow-sm">
+              {book.title
+                .split(" ")
+                .map((word) => word[0])
+                .join("")
+                .slice(0, 3)
+                .toUpperCase()}
             </div>
 
             <div className="min-w-0 flex-1">
               <strong className="block text-[13px]">{book.title}</strong>
+
               <small className="my-1.5 block truncate text-[10px] text-muted">
-                {book.meta}
+                {book.genre}
+                {book.publicationDate &&
+                  ` · Published ${new Date(
+                    book.publicationDate,
+                  ).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}`}
               </small>
+
               <div className="flex items-center gap-2.5">
                 <span
-                  className={`rounded-full px-2 py-1 text-[10px] font-bold ${book.statusClass}`}
+                  className={`rounded-full px-2 py-1 text-[10px] font-bold ${
+                    book.status === "Published & Live"
+                      ? "bg-leaf-soft text-leaf"
+                      : "bg-[#f5f5f5] text-muted"
+                  }`}
                 >
                   {book.status}
                 </span>
+
                 <em className="hidden text-[10px] not-italic text-muted sm:block">
-                  {book.detail}
+                  {book.totalCopiesSold.toLocaleString("en-IN")} copies sold
                 </em>
               </div>
             </div>
@@ -256,6 +218,12 @@ function Legend({ color, label, value }) {
     </div>
   );
 }
+
+const tickets = [
+  ["Royalty statement for Q2", "BL-2841", "In Progress", "progress"],
+  ["Book unavailable on Amazon", "BL-2837", "Open", "open"],
+  ["Color mismatch on cover proof", "BL-2829", "In Progress", "progress"],
+];
 
 function TicketsPanel() {
   return (
@@ -294,11 +262,52 @@ function TicketsPanel() {
 }
 
 export default function Author() {
+  const [dashboard, setDashboard] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        const response = await api.get("/author/dashboard");
+        console.log("author repsonse :", response.data);
+
+        setDashboard(response.data);
+      } catch (error) {
+        console.error("DASHBOARD ERROR:", error);
+
+        setError(error.response?.data?.message || "Failed to load dashboard");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchDashboard();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        Loading dashboard...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-red-500">{error}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-canvas">
-      <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Sidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        author={dashboard.author}
+      />
 
       <div className="lg:ml-[248px]">
         <main className="mx-auto max-w-[1480px] px-4 pb-16 pt-7 sm:px-6 lg:px-9">
@@ -308,7 +317,7 @@ export default function Author() {
                 MONDAY, 19 AUGUST
               </div>
               <h1 className="font-display text-[25px] font-medium tracking-[-.7px] sm:text-[27px]">
-                Good morning, Aarav
+                Hello, {dashboard.author.name.split(" ")[0]}
               </h1>
               <p className="mt-1.5 text-sm text-muted">
                 Here’s the latest across your books and support requests.
@@ -324,34 +333,32 @@ export default function Author() {
           <section className="mb-[18px] grid grid-cols-2 gap-3 xl:grid-cols-4">
             <MetricCard
               title="Published books"
-              value="2"
+              value={dashboard.stats.publishedBooks}
               note="1 in production"
               icon={<BookOpen size={17} />}
             />
             <MetricCard
               title="Copies sold"
-              value="1,931"
+              value={dashboard.stats.copiesSold.toLocaleString("en-IN")}
               note="↑ 12.4% this quarter"
               positive
               icon={<TrendingUp size={17} />}
             />
             <MetricCard
               title="Total royalty"
-              value="₹70,585"
-              note="₹58,000 paid to date"
+              value={`₹${dashboard.stats.totalRoyalty.toLocaleString("en-IN")}`}
               icon={<Check size={17} />}
             />
             <MetricCard
               title="Royalty pending"
-              value="₹12,585"
-              note="Next cycle: 30 Sep"
+              value={`₹${dashboard.stats.royaltyPending.toLocaleString("en-IN")}`}
               warm
               icon={<Clock3 size={17} />}
             />
           </section>
 
           <section className="grid gap-[18px] xl:grid-cols-[2fr_1fr]">
-            <BooksPanel />
+            <BooksPanel books={dashboard.books} />
             <TicketsPanel />
           </section>
         </main>
