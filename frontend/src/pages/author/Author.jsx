@@ -1,17 +1,10 @@
 import {
-  Activity,
-  ArrowRight,
-  Bell,
   BookOpen,
   Check,
   ChevronRight,
-  CircleHelp,
   Clock3,
-  FileText,
   Home,
-  Menu,
   Plus,
-  Search,
   Ticket,
   TrendingUp,
   X,
@@ -49,9 +42,24 @@ const books = [
 ];
 
 const tickets = [
-  ["Royalty statement for Q2", "BL-2841 · Updated 18 min ago", "In Progress", "progress"],
-  ["Book unavailable on Amazon", "BL-2837 · Updated 2 hours ago", "Open", "open"],
-  ["Color mismatch on cover proof", "BL-2829 · Updated Yesterday", "In Progress", "progress"],
+  [
+    "Royalty statement for Q2",
+    "BL-2841 · Updated 18 min ago",
+    "In Progress",
+    "progress",
+  ],
+  [
+    "Book unavailable on Amazon",
+    "BL-2837 · Updated 2 hours ago",
+    "Open",
+    "open",
+  ],
+  [
+    "Color mismatch on cover proof",
+    "BL-2829 · Updated Yesterday",
+    "In Progress",
+    "progress",
+  ],
 ];
 
 const activities = [
@@ -115,20 +123,7 @@ function Sidebar({ open, onClose }) {
           <NavItem icon={<Plus size={19} />}>Submit Support Query</NavItem>
         </nav>
 
-        <div className="mt-auto rounded-[10px] border border-[#e1e9e3] bg-[#f3f7f4] p-[15px]">
-          <div className="mb-2.5 grid h-[30px] w-[30px] place-items-center rounded-lg bg-white text-leaf">
-            <CircleHelp size={17} />
-          </div>
-          <strong className="text-[13px]">Need help?</strong>
-          <p className="my-1.5 text-[11px] leading-[1.5] text-muted">
-            Our support team typically replies within 1 business day.
-          </p>
-          <button className="text-[11px] font-bold text-leaf">
-            View help centre →
-          </button>
-        </div>
-
-        <div className="mt-4 flex items-center gap-2.5 border-t border-[#ebefec] px-2 pt-[15px]">
+        <div className="mt-auto flex items-center gap-2.5 border-t border-[#ebefec] px-2 pt-[15px]">
           <div className="grid h-9 w-9 place-items-center rounded-full bg-[#dcebe1] text-[11px] font-bold text-leaf-dark">
             AM
           </div>
@@ -165,42 +160,6 @@ function NavItem({ icon, children, active, count }) {
   );
 }
 
-function Topbar({ onMenu }) {
-  return (
-    <header className="sticky top-0 z-30 flex h-[68px] items-center border-b border-line bg-white/95 px-4 backdrop-blur lg:px-[34px]">
-      <button
-        onClick={onMenu}
-        className="mr-3 rounded-lg p-2 text-muted lg:hidden"
-        aria-label="Open navigation"
-      >
-        <Menu size={20} />
-      </button>
-
-      <div className="flex w-full max-w-[360px] items-center gap-2 text-muted">
-        <Search size={19} />
-        <input
-          className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted"
-          placeholder="Search books or tickets"
-        />
-        <kbd className="hidden rounded border border-line bg-canvas px-1.5 py-1 text-[10px] text-subtle sm:block">
-          ⌘ K
-        </kbd>
-      </div>
-
-      <div className="ml-auto flex items-center gap-[18px]">
-        <div className="hidden items-center gap-2 text-[11px] text-muted sm:flex">
-          <span className="h-2 w-2 rounded-full bg-[#3fa269] shadow-[0_0_0_4px_#e5f5eb]" />
-          All systems operational
-        </div>
-        <button className="relative grid h-9 w-9 place-items-center rounded-lg border border-line bg-white">
-          <Bell size={17} />
-          <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#ad3636] ring-2 ring-white" />
-        </button>
-      </div>
-    </header>
-  );
-}
-
 function MetricCard({ title, value, note, icon, warm, positive }) {
   return (
     <div className="rounded-[10px] border border-line bg-white p-[18px] shadow-[0_1px_2px_rgba(18,33,24,.04),0_8px_24px_rgba(18,33,24,.035)]">
@@ -217,7 +176,11 @@ function MetricCard({ title, value, note, icon, warm, positive }) {
       <strong className="mt-2 block font-display text-2xl tracking-[-.5px]">
         {value}
       </strong>
-      <small className={positive ? "text-[11px] text-leaf" : "text-[11px] text-muted"}>
+      <small
+        className={
+          positive ? "text-[11px] text-leaf" : "text-[11px] text-muted"
+        }
+      >
         {note}
       </small>
     </div>
@@ -284,39 +247,6 @@ function PanelHeader({ title, subtitle, action }) {
   );
 }
 
-function TicketStatus() {
-  return (
-    <section className="overflow-hidden rounded-[10px] border border-line bg-white shadow-[0_1px_2px_rgba(18,33,24,.04),0_8px_24px_rgba(18,33,24,.035)]">
-      <PanelHeader title="Ticket status" subtitle="Your active support requests" />
-
-      <div className="flex min-h-[183px] items-center justify-center gap-7 border-t border-[#ebefec] px-4">
-        <div
-          className="relative grid h-[98px] w-[98px] shrink-0 place-items-center rounded-full"
-          style={{
-            background:
-              "conic-gradient(#2d6a4f 0 33%, #796399 33% 66%, #75a98a 66% 100%)",
-          }}
-        >
-          <div className="absolute inset-[10px] grid place-content-center rounded-full bg-white text-center">
-            <strong className="font-display text-[22px]">3</strong>
-            <span className="text-[9px] text-muted">total</span>
-          </div>
-        </div>
-
-        <div className="flex min-w-[110px] flex-col gap-3">
-          <Legend color="bg-leaf" label="Open" value="1" />
-          <Legend color="bg-[#796399]" label="In progress" value="1" />
-          <Legend color="bg-[#75a98a]" label="Resolved" value="1" />
-        </div>
-      </div>
-
-      <button className="w-full border-t border-[#ebefec] bg-white p-3 text-[11px] font-bold text-leaf hover:bg-[#fafcfb]">
-        Manage support tickets →
-      </button>
-    </section>
-  );
-}
-
 function Legend({ color, label, value }) {
   return (
     <div className="flex items-center gap-2 text-[11px] text-muted">
@@ -330,7 +260,10 @@ function Legend({ color, label, value }) {
 function TicketsPanel() {
   return (
     <section className="overflow-hidden rounded-[10px] border border-line bg-white shadow-[0_1px_2px_rgba(18,33,24,.04),0_8px_24px_rgba(18,33,24,.035)]">
-      <PanelHeader title="Recent support tickets" subtitle="Updates from the BookLeaf team" />
+      <PanelHeader
+        title="Recent support tickets"
+        subtitle="Updates from the BookLeaf team"
+      />
 
       {tickets.map(([title, meta, status, type]) => (
         <button
@@ -360,26 +293,6 @@ function TicketsPanel() {
   );
 }
 
-function ActivityPanel() {
-  return (
-    <section className="overflow-hidden rounded-[10px] border border-line bg-white shadow-[0_1px_2px_rgba(18,33,24,.04),0_8px_24px_rgba(18,33,24,.035)]">
-      <PanelHeader title="Recent activity" subtitle="Across your account" />
-
-      <div className="border-t border-[#ebefec] px-5 py-2">
-        {activities.map(([title, meta]) => (
-          <div key={title} className="flex gap-3 py-2.5">
-            <span className="mt-1 h-2 w-2 shrink-0 rounded-full border-2 border-leaf" />
-            <div>
-              <strong className="block text-[11px]">{title}</strong>
-              <small className="mt-1 block text-[9px] text-muted">{meta}</small>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export default function Author() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -388,8 +301,6 @@ export default function Author() {
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="lg:ml-[248px]">
-        <Topbar onMenu={() => setSidebarOpen(true)} />
-
         <main className="mx-auto max-w-[1480px] px-4 pb-16 pt-7 sm:px-6 lg:px-9">
           <section className="mb-7 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
             <div>
@@ -441,12 +352,7 @@ export default function Author() {
 
           <section className="grid gap-[18px] xl:grid-cols-[2fr_1fr]">
             <BooksPanel />
-            <TicketStatus />
-          </section>
-
-          <section className="mt-[18px] grid gap-[18px] xl:grid-cols-[2fr_1fr]">
             <TicketsPanel />
-            <ActivityPanel />
           </section>
         </main>
       </div>
