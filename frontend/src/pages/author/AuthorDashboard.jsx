@@ -381,6 +381,10 @@ export default function AuthorDashboard() {
     );
   }
 
+  const productionBooks = dashboard.books.filter((book) =>
+    book.status.startsWith("In Production"),
+  ).length;
+
   return (
     <div className="min-h-screen bg-canvas">
       <Sidebar
@@ -394,10 +398,16 @@ export default function AuthorDashboard() {
           <section className="mb-7 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
             <div>
               <div className="mb-2 text-[10px] font-bold tracking-[1.3px] text-leaf">
-                MONDAY, 19 AUGUST
+                {new Date()
+                  .toLocaleDateString("en-IN", {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                  })
+                  .toUpperCase()}
               </div>
               <h1 className="font-display text-[25px] font-medium tracking-[-.7px] sm:text-[27px]">
-                Hello, {dashboard.author.name.split(" ")[0]}
+                Welcome Back, {dashboard.author.name.split(" ")[0]}
               </h1>
               <p className="mt-1.5 text-sm text-muted">
                 Here’s the latest across your books and support requests.
@@ -417,7 +427,7 @@ export default function AuthorDashboard() {
             <MetricCard
               title="Published books"
               value={dashboard.stats.publishedBooks}
-              note="1 in production"
+              note={`${productionBooks} in production`}
               icon={<BookOpen size={17} />}
             />
             <MetricCard
