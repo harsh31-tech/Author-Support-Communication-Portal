@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { LayoutDashboard, MoreHorizontal, Ticket } from "lucide-react";
+import { LayoutDashboard, Ticket } from "lucide-react";
 import Logo from "../Logo";
-
+import { useState } from "react";
 const nav = [
   {
     label: "Dashboard",
@@ -18,6 +18,7 @@ const nav = [
 export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <aside className="fixed inset-y-0 left-0 z-30 flex w-[248px] flex-col border-r border-[#dfe5e1] bg-white px-4 pb-[18px] pt-[26px]">
@@ -65,7 +66,30 @@ export default function Sidebar() {
           </small>
         </span>
 
-        <MoreHorizontal size={17} className="text-[#66716b]" />
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="rounded-md px-2 py-1 text-xs font-bold text-muted hover:bg-[#f1f3f1]"
+          >
+            •••
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 bottom-9 z-50 w-32 rounded-lg border border-line bg-white p-1 shadow-lg">
+              <button
+                type="button"
+                onClick={() => {
+                  localStorage.removeItem("token");
+                  navigate("/", { replace: true });
+                }}
+                className="w-full rounded-md px-3 py-2 text-left text-xs font-semibold text-red-600 hover:bg-red-50"
+              >
+                Log out
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </aside>
   );
