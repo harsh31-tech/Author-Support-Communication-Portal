@@ -36,9 +36,9 @@ const Login = () => {
       localStorage.setItem("user", JSON.stringify(user));
 
       if (user.role === "AUTHOR") {
-        navigate("/author");
+        navigate("/author/dashboard");
       } else if (user.role === "ADMIN") {
-        navigate("/admin");
+        navigate("/admin/dashboard");
       }
     } catch (error) {
       setError(
