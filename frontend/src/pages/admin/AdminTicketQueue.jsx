@@ -4,8 +4,10 @@ import { RefreshCw, Ticket } from "lucide-react";
 import api from "../../api/axios";
 import socket from "../../api/socket";
 
-import TicketFilters from "../../components/admin/ticket-queue/TicketFilters";
-import TicketTable from "../../components/admin/ticket-queue/TicketTable";
+
+
+import TicketFilters from "../../components/admin_ui/ticket_queue/TicketFilters";
+import TicketTable from "../../components/admin_ui/ticket_queue/TicketTable";
 
 const initialFilters = {
   search: "",

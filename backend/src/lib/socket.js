@@ -38,16 +38,18 @@ export const initializeSocket = (httpServer) => {
   io.on("connection", (socket) => {
     const user = socket.data.user;
 
-    console.log(
-      `Socket connected: ${user.role} (${user.userId})`
-    );
+    console.log(`Socket connected: ${user.role} (${user.userId})`);
 
-    // Admins receive new tickets and admin-only updates.
+    // Join the appropriate role-based room.
     if (user.role === "ADMIN") {
       socket.join("admins");
     }
 
-    // Join a ticket conversation only when authorized.
+    if (user.role === "AUTHOR") {
+      socket.join(`author:${user.userId}`);
+    }
+
+    // Join an individual ticket conversation only when authorized.
     socket.on("ticket:join", async (ticketId, callback) => {
       try {
         if (typeof ticketId !== "string" || !ticketId.trim()) {
@@ -107,7 +109,6 @@ export const initializeSocket = (httpServer) => {
   return io;
 };
 
-// Use this helper from ticket controllers after database writes.
 export const getIO = () => {
   if (!io) {
     throw new Error("Socket.IO has not been initialized");
@@ -115,4 +116,3 @@ export const getIO = () => {
 
   return io;
 };
-
