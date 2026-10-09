@@ -1,6 +1,6 @@
 import { io } from "socket.io-client";
 
-const socket = io("http://localhost:5000", {
+const socket = io("https://author-support-communication-portal-d49t.onrender.com", {
 autoConnect: false,
 auth: (callback) => {
 callback({
