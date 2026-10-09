@@ -1,101 +1,68 @@
-import { ChevronRight, Ticket } from "lucide-react";
-import { useEffect, useState } from "react";
-import api from "../../api/axios";
+
+import {  Ticket } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
-function StatusBadge({ status }) {
-  const styles = {
-    OPEN: "bg-blue-soft text-blue",
-    IN_PROGRESS: "bg-[#f1edfa] text-[#6b568a]",
-    RESOLVED: "bg-leaf-soft text-leaf",
-    CLOSED: "bg-[#f1f1f1] text-muted",
-  };
-
-  const labels = {
-    OPEN: "Open",
-    IN_PROGRESS: "In Progress",
-    RESOLVED: "Resolved",
-    CLOSED: "Closed",
-  };
-
-  return (
-    <span
-      className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-        styles[status] || "bg-[#f1f1f1] text-muted"
-      }`}
-    >
-      {labels[status] || status}
-    </span>
-  );
-}
-
-function TicketCard({ ticket, onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      className="flex w-full items-center gap-3 border-b border-[#ebefec] px-4 py-4 text-left last:border-0 hover:bg-[#fafcfb] sm:px-5"
-    >
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-canvas text-muted">
-        <Ticket size={16} />
-      </span>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <strong className="truncate text-xs">
-            {ticket.subject}
-          </strong>
-
-          <StatusBadge status={ticket.status} />
-        </div>
-
-        <div className="mt-1.5 flex flex-wrap gap-x-2 text-[10px] text-muted">
-          <span>{ticket.ticketId}</span>
-
-          <span>·</span>
-
-          <span>
-            {ticket.book ? ticket.book.title : "General / Account Level"}
-          </span>
-
-          <span>·</span>
-
-          <span>{ticket.priority}</span>
-        </div>
-      </div>
-
-      <ChevronRight size={17} className="shrink-0 text-muted" />
-    </button>
-  );
-}
+import TicketCard from "../../components/author_ui/ticket/TicketCard";
+import api from "../../api/axios";
+import socket from "../../api/socket";
 
 export default function MyTickets() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
+
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    const fetchTickets = async () => {
-      try {
-        const response = await api.get("/author/tickets");
+  const fetchTickets = useCallback(async (showLoading = false) => {
+    try {
+      if (showLoading) {
+        setLoading(true);
+      }
 
-        console.log("AUTHOR TICKETS:", response.data);
+      setError("");
 
-        setTickets(response.data.tickets);
-      } catch (error) {
-        console.error("TICKETS ERROR:", error);
+      const response = await api.get("/author/tickets");
+      setTickets(response.data.tickets ?? []);
+    } catch (error) {
+      console.error("TICKETS ERROR:", error);
 
-        setError(
-          error.response?.data?.message ||
-            "Failed to load tickets"
-        );
-      } finally {
+      setError(
+        error.response?.data?.message || "Failed to load tickets"
+      );
+    } finally {
+      if (showLoading) {
         setLoading(false);
       }
+    }
+  }, []);
+
+  // Initial fetch.
+  useEffect(() => {
+    fetchTickets(true);
+  }, [fetchTickets]);
+
+  // Keep the list synchronized with server-side ticket changes.
+  useEffect(() => {
+    if (!localStorage.getItem("token")) {
+      return;
+    }
+
+    const handleTicketChange = () => {
+      fetchTickets();
     };
 
-    fetchTickets();
-  }, []);
+    socket.on("ticket:created", handleTicketChange);
+    socket.on("ticket:updated", handleTicketChange);
+    socket.on("ticket:message", handleTicketChange);
+
+    socket.connect();
+
+    return () => {
+      socket.off("ticket:created", handleTicketChange);
+      socket.off("ticket:updated", handleTicketChange);
+      socket.off("ticket:message", handleTicketChange);
+    };
+  }, [fetchTickets]);
 
   if (loading) {
     return (
@@ -146,17 +113,14 @@ export default function MyTickets() {
               <TicketCard
                 key={ticket.id}
                 ticket={ticket}
-                onClick={() => {
+                onClick={() =>
                   navigate(`/author/tickets/${ticket.ticketId}`)
-                }}
+                }
               />
             ))
           ) : (
             <div className="py-14 text-center">
-              <Ticket
-                size={24}
-                className="mx-auto text-muted"
-              />
+              <Ticket size={24} className="mx-auto text-muted" />
 
               <p className="mt-3 text-sm font-semibold">
                 No tickets yet
