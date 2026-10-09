@@ -1,7 +1,7 @@
 import React from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Login from "./pages/auth/Login";
-import Signup from "./pages/auth/SignUp";
+import Signup from "./pages/auth/Signup";
 import AuthorDashboard from "./pages/author/AuthorDashboard";
 import MyBooks from "./pages/author/MyBooks";
 import MyTickets from "./pages/author/MyTickets";
@@ -29,7 +29,10 @@ const App = () => {
         </Route>
         <Route path="/admin/dashboard" element={<Admin />} />
         <Route path="/admin/tickets" element={<AdminTicketQueue />} />
-        <Route path="/admin/tickets/:ticketId" element={<AdminTicketDetails/>}/>
+        <Route
+          path="/admin/tickets/:ticketId"
+          element={<AdminTicketDetails />}
+        />
       </Routes>
     </BrowserRouter>
   );
