@@ -1,6 +1,6 @@
 import axios from "axios";
 const api = axios.create({
-  baseURL: "http://localhost:5000/api",
+  baseURL: "https://author-support-communication-portal-d49t.onrender.com/api",
 });
 
 api.interceptors.request.use((config) => {
