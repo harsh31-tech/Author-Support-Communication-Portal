@@ -8,9 +8,7 @@ const Logo = ({page}) => {
       </span>
 
       <span className="font-bold">BookLeaf</span>
-      <span className="ml-auto rounded-full bg-leaf-soft px-2.5 py-1 text-[11px] font-bold text-leaf">
-        {page}
-      </span>
+      
     </div>
   );
 };
