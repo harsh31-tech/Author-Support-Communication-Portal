@@ -1,5 +1,5 @@
-import prisma from "../lib/prisma.js";
-import { getIO } from "../lib/socket.js";
+import prisma from "../../lib/prisma.js";
+import { getIO } from "../../lib/socket.js";
 
 export const createTicket = async (req, res) => {
   try {
@@ -71,7 +71,11 @@ export const createTicket = async (req, res) => {
       },
     });
 
-    getIO().to("admins").emit("ticket:created", ticket);
+    const io = getIO();
+
+    io.to("admins").emit("ticket:created", ticket);
+
+    io.to(`author:${userId}`).emit("ticket:created", ticket);
 
     return res.status(201).json({
       message: "Support ticket created successfully",

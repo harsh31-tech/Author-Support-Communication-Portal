@@ -309,6 +309,7 @@ export const updateAdminTicket = async (req, res) => {
         author: {
           select: {
             id: true,
+            userId: true,
             authorId: true,
             name: true,
             email: true,
@@ -330,13 +331,20 @@ export const updateAdminTicket = async (req, res) => {
         },
       },
     });
-
     // Emit only after PostgreSQL successfully saves the update.
-    getIO().to("admins").emit("ticket:updated", updatedTicket);
+    const io = getIO();
 
-    getIO()
-      .to(`ticket:${updatedTicket.id}`)
-      .emit("ticket:updated", updatedTicket);
+    // Refresh the admin queue.
+    io.to("admins").emit("ticket:updated", updatedTicket);
+
+    // Notify the ticket's author across their open pages.
+    io.to(`author:${updatedTicket.author.userId}`).emit(
+      "ticket:updated",
+      updatedTicket,
+    );
+
+    // Update clients viewing this specific ticket.
+    io.to(`ticket:${updatedTicket.id}`).emit("ticket:updated", updatedTicket);
 
     return res.status(200).json({
       message: "Ticket updated successfully",
@@ -356,3 +364,119 @@ export const updateAdminTicket = async (req, res) => {
     });
   }
 };
+
+export const getAdminTicketDetails = async (req, res) => {
+  try {
+    const { ticketId } = req.params;
+
+    const ticket = await prisma.ticket.findUnique({
+      where: { ticketId },
+      include: {
+        author: {
+          select: {
+            id: true,
+            authorId: true,
+            name: true,
+            email: true,
+          },
+        },
+        book: {
+          select: {
+            id: true,
+            bookId: true,
+            title: true,
+          },
+        },
+        assignedAdmin: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+        messages: {
+          orderBy: { createdAt: "asc" },
+        },
+        notes: {
+          orderBy: { createdAt: "asc" },
+          include: {
+            admin: {
+              select: { id: true, name: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!ticket) {
+      return res.status(404).json({ message: "Ticket not found" });
+    }
+
+    return res.status(200).json({ ticket });
+  } catch (error) {
+    console.error("GET ADMIN TICKET DETAILS ERROR:", error);
+
+    return res.status(500).json({
+      message: "Failed to load ticket details",
+    });
+  }
+};
+
+export const createTicketNote = async (req, res) => {
+  try {
+    const { ticketId } = req.params;
+    const { note } = req.body;
+    const adminId = req.user.userId;
+
+    // Validate note
+    if (typeof note !== "string" || !note.trim()) {
+      return res.status(400).json({
+        message: "Internal note is required",
+      });
+    }
+
+    // Find ticket using its public ticket ID
+    const ticket = await prisma.ticket.findUnique({
+      where: { ticketId },
+      select: {
+        id: true,
+        ticketId: true,
+      },
+    });
+
+    if (!ticket) {
+      return res.status(404).json({
+        message: "Ticket not found",
+      });
+    }
+
+    // Save the note in PostgreSQL
+    const savedNote = await prisma.ticketNote.create({
+      data: {
+        note: note.trim(),
+        ticketId: ticket.id,
+        adminId,
+      },
+      include: {
+        admin: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
+
+    return res.status(201).json({
+      message: "Internal note added successfully",
+      note: savedNote,
+    });
+  } catch (error) {
+    console.error("CREATE INTERNAL NOTE ERROR:", error);
+
+    return res.status(500).json({
+      message: "Failed to create internal note",
+    });
+  }
+};
+
