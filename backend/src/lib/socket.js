@@ -6,9 +6,14 @@ import prisma from "./prisma.js";
 let io;
 
 export const initializeSocket = (httpServer) => {
+  const allowedOrigins = [
+    process.env.FRONTEND_URL,
+    "https://author-support-communication-portal-dusky.vercel.app",
+  ].filter(Boolean);
+
   io = new Server(httpServer, {
     cors: {
-      origin: process.env.FRONTEND_URL,
+      origin: allowedOrigins,
       methods: ["GET", "POST", "PATCH"],
     },
   });
