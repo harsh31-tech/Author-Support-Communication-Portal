@@ -8,7 +8,7 @@ const app = express();
 
 app.use(
   cors({
-    origin: "https://author-support-communication-portal-dusky.vercel.app/",
+    origin: "https://author-support-communication-portal-dusky.vercel.app",
   }),
 );
 
