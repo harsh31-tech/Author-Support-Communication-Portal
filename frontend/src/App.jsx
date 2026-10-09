@@ -7,7 +7,9 @@ import MyBooks from "./pages/author/MyBooks";
 import MyTickets from "./pages/author/MyTickets";
 import SubmitTicket from "./pages/author/SubmitTicket";
 import TicketDetail from "./pages/author/TicketDetail";
-import Admin from "./pages/admin/Admin";
+import Admin from "./pages/admin/AdminDashboard";
+import AdminTicketQueue from "./pages/admin/AdminTicketQueue";
+import AdminTicketDetails from "./pages/admin/AdminTicketDetails";
 import PublicRoute from "./components/PublicRoute";
 import ProtectedRoute from "./components/ProtectedRoute";
 const App = () => {
@@ -26,6 +28,8 @@ const App = () => {
           <Route path="/author/tickets/:ticketId" element={<TicketDetail />} />
         </Route>
         <Route path="/admin/dashboard" element={<Admin />} />
+        <Route path="/admin/tickets" element={<AdminTicketQueue />} />
+        <Route path="/admin/tickets/:ticketId" element={<AdminTicketDetails/>}/>
       </Routes>
     </BrowserRouter>
   );
