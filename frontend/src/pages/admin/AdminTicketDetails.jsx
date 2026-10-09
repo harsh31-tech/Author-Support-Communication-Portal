@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../api/axios";
-import socket from "../../socket";
+import socket from "../../api/socket";
 
-import TicketOverview from "../../components/admin/ticket_detail/TicketOverview";
-import TicketConversation from "../../components/admin/ticket_detail/TicketConversation";
-import InternalNotes from "../../components/admin/ticket_detail/InternalNotes";
-import TicketControls from "../../components/admin/ticket_detail/TicketControls";
+import TicketOverview from "../../components/admin_ui/ticket_detail/TicketOverview";
+import TicketConversation from "../../components/admin_ui/ticket_detail/TicketConversation";
+import InternalNotes from "../../components/admin_ui/ticket_detail/InternalNotes";
+import TicketControls from "../../components/admin_ui/ticket_detail/TicketControls";
 
 export default function AdminTicketDetail() {
   const { ticketId } = useParams();

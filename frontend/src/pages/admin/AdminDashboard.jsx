@@ -10,11 +10,11 @@ import {
 } from "lucide-react";
 
 import api from "../../api/axios";
-import Sidebar from "../../components/admin/Sidebar";
-import DashboardMetric from "../../components/admin/DashboardMetric";
-import PriorityBreakdown from "../../components/admin/PriorityBreakdown";
-import UrgentTickets from "../../components/admin/UrgentTickets";
-import Categories from "../../components/admin/Categories";
+import Sidebar from "../../components/admin_ui/Sidebar";
+import DashboardMetric from "../../components/admin_ui/DashboardMetric";
+import PriorityBreakdown from "../../components/admin_ui/PriorityBreakdown";
+import UrgentTickets from "../../components/admin_ui/UrgentTickets";
+import Categories from "../../components/admin_ui/Categories";
 
 export default function AdminDashboard() {
   const [dashboard, setDashboard] = useState(null);
