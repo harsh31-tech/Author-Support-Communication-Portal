@@ -2,7 +2,7 @@ import express from "express";
 import {
   getAuthorDashboard,
   getAuthorBooks,
-} from "../controllers/authorController.js";
+} from "../controllers/author/authorController.js";
 import { authenticate } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
