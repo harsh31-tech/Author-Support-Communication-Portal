@@ -1,5 +1,6 @@
 import prisma from "../../lib/prisma.js";
 import { getIO } from "../../lib/socket.js";
+import { generateResponseDraft } from "../../services/aiService.js";
 
 const VALID_STATUSES = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"];
 
@@ -292,6 +293,59 @@ export const updateAdminTicket = async (req, res) => {
 
     return res.status(500).json({
       message: "Failed to update ticket",
+    });
+  }
+};
+
+// POST /admin/tickets/:ticketId/ai-draft
+export const generateAdminTicketDraft = async (req, res) => {
+  try {
+    const { ticketId } = req.params;
+
+    const ticket = await prisma.ticket.findUnique({
+      where: { ticketId },
+      include: {
+        messages: {
+          orderBy: { createdAt: "asc" },
+        },
+      },
+    });
+
+    if (!ticket) {
+      return res.status(404).json({
+        message: "Ticket not found",
+      });
+    }
+
+    const draft = await generateResponseDraft({
+      subject: ticket.subject,
+      description: ticket.description,
+      category: ticket.category,
+      priority: ticket.priority,
+      messages: ticket.messages,
+      bookContext: null,
+    });
+
+    const updatedTicket = await prisma.ticket.update({
+      where: { ticketId },
+      data: { aiResponseDraft: draft },
+    });
+
+    // Keep the AI draft visible to admins only.
+    getIO().to("admins").emit("ticket:ai-draft-generated", {
+      ticketId: updatedTicket.ticketId,
+      aiResponseDraft: updatedTicket.aiResponseDraft,
+    });
+
+    return res.status(200).json({
+      message: "AI response draft generated successfully",
+      draft: updatedTicket.aiResponseDraft,
+    });
+  } catch (error) {
+    console.error("GENERATE AI DRAFT ERROR:", error);
+
+    return res.status(502).json({
+      message: "Failed to generate AI response draft. Please try again.",
     });
   }
 };

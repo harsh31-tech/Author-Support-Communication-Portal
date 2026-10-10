@@ -112,6 +112,11 @@ model Ticket {
   priority TicketPriority @default(MEDIUM)
   category TicketCategory @default(GENERAL_INQUIRY)
 
+  // AI-generated suggestions and response draft
+  aiSuggestedCategory TicketCategory?
+  aiSuggestedPriority TicketPriority?
+  aiResponseDraft     String?         @db.Text
+
   // Ticket owner
   authorId String
   author   Author @relation(fields: [authorId], references: [id], onDelete: Cascade)

@@ -1,15 +1,15 @@
 import express from "express";
 import { authenticate } from "../middlewares/authMiddleware.js";
 import { authorize } from "../middlewares/roleMiddleware.js";
-import {getAdminDashboard} from "../controllers/admin/dashboardController.js"
+import { getAdminDashboard } from "../controllers/admin/dashboardController.js";
 import {
-  
   getAdminTickets,
   getAdminTicketDetails,
   updateAdminTicket,
 } from "../controllers/admin/adminTicketController.js";
 import { createTicketNote } from "../controllers/admin/ticketNoteController.js";
 import { createTicketMessage } from "../controllers/author/ticketMessageController.js";
+import { generateAdminTicketDraft } from "../controllers/admin/adminTicketController.js";
 
 const router = express.Router();
 
@@ -48,5 +48,12 @@ router.post(
   authenticate,
   authorize("ADMIN"),
   createTicketNote,
+);
+
+router.post(
+  "/tickets/:ticketId/ai-draft",
+  authenticate,
+  authorize("ADMIN"),
+  generateAdminTicketDraft,
 );
 export default router;
