@@ -1,208 +1,339 @@
 # BookLeaf Author Support & Communication Portal
 
-A full-stack web app where authors raise support tickets and the BookLeaf operations team triages and answers them with AI assistance. Two interfaces (Author, Admin), a REST API, real-time ticket updates, and AI-powered classification, priority scoring and response drafting.
+A full-stack support portal for BookLeaf Publishing. Authors can view their books, submit support tickets, and follow conversations with the support team. Admins can triage tickets, adjust AI-suggested categories and priorities, add private notes, and use AI-generated response drafts.
 
-> **Confidential:** built for the BookLeaf Publishing technical assignment. Keep this repository private.
+> **Confidential assignment:** Keep this repository private. Do not publish the source code or assignment materials publicly.
 
-- **Live demo (frontend):** https://author-support-communication-portal-dusky.vercel.app
-- **API (backend):** `<RENDER_BACKEND_URL>`
+## Demo
 
-## Test credentials
+- **Live demo :** https://author-support-communication-portal-dusky.vercel.app
 
-| Role   | Email | Password |
-|--------|-------|----------|
+> Render's free instance may sleep when idle, so the first request after inactivity can take a little while.
+
+### Demo credentials
+
+Use only credentials that have been created and tested in the deployed environment. Do not publish default or placeholder passwords.
+
+| Role | Email | Password |
+|---|---|---|
 | Admin  | `<admin@bookleaf.com>` | `<Admin@12345>` |
 | Author | `<priya.sharma@email.com>` | `<Priya@123>` |
 
-> The Render free tier sleeps when idle, so the first request can take 30-60 seconds.
+The credentials in this table must be replaced with working demo accounts before submitting the project.
 
----
+## Features
+
+### Author portal
+- Sign in and access author-specific data.
+- View books and available publishing/royalty details.
+- Create support tickets linked to a book or to a general/account-level issue.
+- View ticket status and conversation history.
+- Send messages on eligible tickets.
+- Receive ticket/message updates through Socket.IO.
+
+### Admin portal
+- Review and manage tickets across authors.
+- Filter and prioritize the ticket queue.
+- Update ticket status, category, and priority.
+- Assign tickets and add internal notes.
+- Generate an AI response draft, edit it, and send the final response to the author.
+- Use AI-suggested category and priority as recommendations; admins retain control.
 
 ## Tech stack
 
-| Layer | Choice |
-|-------|--------|
-| Frontend | React 19, Vite, Tailwind CSS 4, React Router, Axios, Lucide, socket.io-client |
-| Backend | Node.js, Express 5 (ES modules) |
-| Database | PostgreSQL (Neon) via Prisma ORM |
-| Auth | JWT + bcrypt, role-based access (`AUTHOR` / `ADMIN`) |
-| Real-time | Socket.IO (WebSockets) |
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite, Tailwind CSS 4, React Router, Axios, Lucide |
+| Real-time client/server | Socket.IO and `socket.io-client` |
+| Backend | Node.js, Express 5, ES modules |
+| Database | PostgreSQL (Neon) |
+| ORM | Prisma |
+| Authentication | JWT, bcrypt, role-based access (`AUTHOR` / `ADMIN`) |
 | Validation | Zod |
-| AI | OpenRouter API, model chosen through an environment variable |
-| Hosting | Vercel (frontend), Render (backend), Neon (database) |
+| AI | OpenRouter API; model configured with an environment variable |
+| Hosting | Vercel frontend, Render backend, Neon database |
 
 ## Project structure
 
-```
+```text
 backend/
-  prisma/            schema.prisma, migrations, seed.js (loads the provided dataset)
+  prisma/
+    schema.prisma
+    migrations/
+    seed.js
   src/
     controllers/
-      admin/         ticket queue/details, dashboard stats, internal notes
-      author/        author profile + books, author tickets, ticket messages
-    knowledge_base/  bookleafKnowledgeBase.js (policies, tone, sample responses)
-    lib/             prisma client, socket.io setup
-    middlewares/     auth + role checks
-    routes/          authRoute, authorRoute, ticketRoute, adminRoute
-    services/        aiService.js (all LLM logic lives here)
-    validators/      zod schemas
-    app.js / server.js
+      admin/
+      author/
+    knowledge_base/
+      bookleafKnowledgeBase.js
+    lib/
+      Prisma client and Socket.IO setup
+    middlewares/
+      Authentication and role checks
+    routes/
+      authRoute.js
+      authorRoute.js
+      ticketRoute.js
+      adminRoute.js
+    services/
+      aiService.js
+    validators/
+    app.js
+    server.js
+
 frontend/
   src/
-    api/             axios instance, socket client
-    components/      admin_ui, author_ui, shared panels, route guards
-    pages/           auth, author, admin
+    api/
+      axios.js
+      socket.js
+    components/
+    pages/
 ```
 
 ## Run locally
 
-**Prerequisites:** Node 20+, a PostgreSQL database (a free Neon DB works), an OpenRouter API key.
+### Prerequisites
+
+- Node.js 20 or newer
+- npm
+- A PostgreSQL database (Neon or local PostgreSQL)
+- An OpenRouter API key for AI classification and draft generation
+
+### 1. Configure and start the backend
 
 ```bash
-# 1. Backend
 cd backend
-cp .env.example .env        # fill in values (see below)
-npm install                 # also runs `prisma generate`
-npx prisma migrate deploy   # create tables
-npm run seed                # load the 10 authors / 18 books from the sample dataset
-npm run dev                 # http://localhost:<PORT>
+cp .env.example .env
+```
 
-# 2. Frontend (new terminal)
+Fill in the backend environment variables (see below), then run:
+
+```bash
+npm install
+npx prisma generate
+npx prisma migrate deploy
+npm run seed
+npm run dev
+```
+
+The seed command is intended to load the provided sample authors/books. Check `backend/package.json` for the exact available scripts if your local branch names them differently. The backend listens on the port configured by `PORT`.
+
+### 2. Configure and start the frontend
+
+Open a second terminal:
+
+```bash
 cd frontend
-cp .env.example .env        # set the API + socket URL
+cp .env.example .env
+```
+
+Set `VITE_API_URL` to the backend origin, then run:
+
+```bash
 npm install
 npm run dev
 ```
 
-### Environment variables
+Vite prints the local frontend URL (commonly `http://localhost:5173`).
 
-Secrets live only in `.env` files, which are git-ignored. They are never sent to or bundled into the frontend; every LLM call happens server-side.
+## Environment variables
 
-**Backend `.env`**
+Keep `.env` files out of version control. Never put database credentials, JWT secrets, or the OpenRouter API key in frontend variables.
 
-| Variable | Purpose |
-|----------|---------|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `JWT_SECRET` | Signing key for auth tokens |
-| `OPENROUTER_API_KEY` | OpenRouter key (server-side only) |
-| `OPENROUTER_MODEL` | Model id, e.g. a low-cost model; swappable without code changes |
-| `PORT` | Server port |
-
-**Frontend `.env`**
+### Backend `.env`
 
 | Variable | Purpose |
-|----------|---------|
-| `VITE_API_URL` | Backend base URL (used by Axios and Socket.IO) |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string used by Prisma |
+| `JWT_SECRET` | Secret used to sign/verify JWTs; use a long random value |
+| `OPENROUTER_API_KEY` | Server-side OpenRouter API key |
+| `OPENROUTER_MODEL` | OpenRouter model identifier used for AI calls |
+| `PORT` | HTTP server port; set by the host in production when applicable |
 
-> `<VERIFY: rename these to match your actual .env.example>`
+Use the exact variable names expected by your `backend/.env.example` and server code. If the application uses a separate `DIRECT_URL` for Prisma migrations, configure it as well.
 
----
+### Frontend `.env`
 
-## Architecture decisions
+| Variable | Purpose |
+|---|---|
+| `VITE_API_URL` | Backend base URL used by the Axios client and Socket.IO client |
 
-- **Layered backend:** routes → middleware → controllers → services → Prisma. Controllers handle HTTP concerns; `aiService.js` is the only place that knows about the LLM, so providers or prompts can change without touching ticket logic.
-- **Controllers split by role** (`admin/` vs `author/`) which mirrors the route and permission boundaries.
-- **Postgres + Prisma:** the data is relational (Author → Books → Tickets → Messages/Notes), and Prisma gives typed queries, migrations and enums for status, priority and category.
-- **User and Author are separate models:** `User` handles login and role; `Author` holds the publishing profile from the dataset and links to a `User`. This lets the dataset be seeded independently of accounts.
-- **Messages and internal notes are separate tables** (`TicketMessage`, `TicketNote`). Internal notes can never leak to an author because they are a different model and are excluded from author endpoints and from AI prompts.
-- **AI suggestion vs. final value:** a ticket stores `aiSuggestedCategory` / `aiSuggestedPriority` alongside the live `category` / `priority`. Admins can override the live values, and the original AI output is preserved for auditing and accuracy tracking.
-- **Socket.IO for real-time:** when an admin replies or changes status, the server emits an event so the author's ticket view updates without a refresh.
-- **Role-based access:** JWT auth middleware on protected routes; author endpoints always scope queries to the authenticated author's id; admin routes require the `ADMIN` role.
+For local development, set this to the local backend origin (for example, `http://localhost:5000` only if that is the port your backend actually uses). For production, set it to the deployed backend origin. Do not append `/api` unless the Axios/socket setup expects it; check `frontend/src/api/axios.js` and `frontend/src/api/socket.js`.
 
-### Data model (summary)
+## Architecture and data model
 
-`User` (role) 1—0..1 `Author` 1—* `Book`; `Author` 1—* `Ticket` (optionally linked to a `Book`); `Ticket` 1—* `TicketMessage` (`isAdmin` flag) and 1—* `TicketNote` (admin only); `Ticket` → `assignedAdmin` (`User`). Enums: `TicketStatus`, `TicketPriority`, `TicketCategory`. See `backend/prisma/schema.prisma`.
+- **Layered backend:** route handlers, middleware, controllers, services, and Prisma keep HTTP handling separate from AI logic and database access.
+- **Role-separated controllers:** admin and author controller folders reflect different permissions.
+- **PostgreSQL + Prisma:** relational data fits the relationships between users, authors, books, tickets, messages, and notes.
+- **Separate `User` and `Author` models:** `User` handles authentication/role; `Author` stores the author profile and publishing data.
+- **Separate messages and notes:** author-visible conversation messages and admin-only internal notes are stored separately.
+- **AI suggestions remain distinct from final values:** AI-suggested category/priority can be retained separately from the values an admin ultimately selects.
+- **Authorization:** protected API requests use a bearer token. Author queries must be scoped to the authenticated author; admin operations require the admin role.
 
----
+The data model is defined in `backend/prisma/schema.prisma`. The main entities include `User`, `Author`, `Book`, `Ticket`, `TicketMessage`, and `TicketNote`, with enums for ticket status, category, and priority.
+
+## Authentication
+
+Protected REST endpoints expect:
+
+```http
+Authorization: Bearer <JWT>
+```
+
+The login endpoint returns the token consumed by the frontend. Do not send the OpenRouter key to the client. Use the application’s login flow to obtain a token rather than hard-coding one in requests.
+
+## API reference
+
+The backend route groups are mounted under `/api`. The exact paths are defined in `backend/src/routes/` and mounted in `backend/src/app.js`. The table below lists paths confirmed by the available frontend/README source; it intentionally does not guess unverified route names.
+
+### Confirmed endpoints
+
+| Method | Path | Access | Purpose | Request data |
+|---|---|---|---|---|
+| `POST` | `/api/auth/signup` | Public | Create an account, if signup is enabled in the deployed app | Check `authRoute.js` for required fields |
+| `POST` | `/api/auth/login` | Public | Authenticate and obtain a JWT | Check `authRoute.js` for exact field names |
+| `GET` | `/api/author/tickets/:ticketId` | Author | Fetch a single ticket and its conversation | `ticketId` path parameter |
+| `POST` | `/api/author/tickets/:ticketId/messages` | Author | Send a message on a ticket | JSON body: `{ "message": "..." }` |
+
+### Route groups
+
+| Prefix | Access | Functionality |
+|---|---|---|
+| `/api/auth` | Public | Registration and login |
+| `/api/author` | Author | Author profile and own books |
+| `/api/author/tickets` | Author | Create/list tickets, view ticket details, send messages |
+| `/api/admin` | Admin | Dashboard, ticket queue/details, ticket updates, assignment, internal notes, AI draft generation, and admin responses |
+
+**Before treating this as a complete API contract:** verify every `router.get/post/patch/put/delete` declaration in `authRoute.js`, `authorRoute.js`, `ticketRoute.js`, and `adminRoute.js`, then add each exact method/path and its body/query parameters. The route source files were not included with the README provided for this update, so undocumented paths and payload schemas cannot be stated reliably here.
+
+### Typical request example
+
+```bash
+curl -X GET "$BACKEND_URL/api/author/tickets/$TICKET_ID" \
+  -H "Authorization: Bearer $JWT"
+```
+
+Replace the shell variables with your backend URL, ticket ID, and a valid token. This example uses the ticket-detail path used by the frontend.
+
+### Error handling
+
+The API returns JSON error responses. Common HTTP statuses include `400` for invalid input, `401` for missing/invalid authentication, `403` for insufficient permissions, and `404` for a missing resource. Exact response fields depend on the controller.
+
+## Socket.IO real-time updates
+
+The frontend Socket.IO client uses the backend origin configured by `VITE_API_URL`. A valid login token is required for ticket actions; the server must authorize room joins so a user cannot subscribe to another author's ticket.
+
+### Events confirmed in the frontend
+
+| Direction | Event | Payload / acknowledgement | Purpose |
+|---|---|---|---|
+| Client → server | `ticket:join` | Emits the ticket ID; callback receives a result such as `{ ok: true }` or `{ ok: false, message }` | Request to join the ticket room |
+| Server → client | `ticket:updated` | Updated ticket object; frontend checks `id` or `ticketId` | Refresh ticket details after an update |
+| Server → client | `ticket:message` | Updated ticket/message-related payload; frontend refreshes ticket details | Refresh the conversation after a new message |
+
+The ticket detail page listens for `connect`, joins the current ticket room, and listens for `ticket:updated` and `ticket:message`. When one of those events arrives, it fetches the latest ticket from the REST API.
+
+### Client connection example
+
+```js
+import { io } from "socket.io-client";
+
+const socket = io(import.meta.env.VITE_API_URL, {
+  autoConnect: false,
+  // If your server's Socket.IO middleware requires a token,
+  // pass it using the authentication mechanism implemented by your server.
+});
+
+socket.on("connect", () => {
+  socket.emit("ticket:join", ticketId, (result) => {
+    if (!result?.ok) {
+      console.error("Unable to join ticket room:", result?.message);
+    }
+  });
+});
+
+socket.on("ticket:updated", handleTicketChange);
+socket.on("ticket:message", handleTicketChange);
+
+socket.connect();
+```
+
+Use the project's existing `frontend/src/api/socket.js` client in the app instead of creating a second connection. The snippet is illustrative; match its options to the actual socket module.
+
+**Server-side verification needed:** confirm the authentication middleware, room naming, and every event emitted in `backend/src/lib/` and the controllers. The event names above are confirmed from the provided frontend source, but the server-side event inventory and exact payload shapes were not included in the supplied README.
 
 ## AI integration
 
-All AI logic is in `backend/src/services/aiService.js`.
+AI functionality is centralized in `backend/src/services/aiService.js`.
 
-### Two separate calls, two separate jobs
+### Classification
 
-1. **`classifyTicket({subject, description})`** runs when a ticket is created. It returns `{category, priority, reason}`.
-2. **`generateResponseDraft({...})`** runs when an admin opens a ticket. It returns an editable draft.
+`classifyTicket({ subject, description })` is intended to classify a new ticket into one of the supported categories and assign a priority. The expected result described in the project notes is:
 
-### Prompt strategy
+```json
+{
+  "category": "GENERAL_INQUIRY",
+  "priority": "MEDIUM",
+  "reason": "Short explanation for the suggestion"
+}
+```
 
-- **Classification prompt:** lists the six allowed categories and four priorities with short guidance for each (for example, a wrong or duplicate ISBN is HIGH; general questions are LOW). It also tells the model not to treat a reported problem as verified.
-- **Draft prompt:** includes the BookLeaf Knowledge Base (policies, timelines, tone guidelines, sample query → response pairs) plus the ticket, optional book context and prior conversation. The rules require the draft to acknowledge the author's concern first, be specific, and end with a clear next step.
-- **Anti-hallucination rules:** the model must never claim a payment was processed, an issue escalated, a re-sync triggered or a reprint approved unless the supplied context confirms it. It states what *needs to be checked* instead. The draft is reviewed by an admin, so policy and timelines come from the Knowledge Base while case-specific facts are only used if provided.
-- **Prompt-injection hardening:** ticket text and conversation are passed as JSON data (`JSON.stringify`) and the prompt explicitly instructs the model to treat them as untrusted and ignore embedded instructions.
-- **Privacy:** internal notes are never included in the prompt. Only author/admin conversation messages are.
-- **Low temperature (0.2)** for consistent, predictable output.
+The values above are an illustrative example, not the result for a particular ticket. The service validates structured output with Zod before accepting it.
 
-### Structured output and validation
+### Response drafting
 
-The model must return JSON only. The service strips Markdown fences, extracts the JSON object if extra text surrounds it, then validates it with **Zod** (enum-checked category/priority, length limits on reason and draft). Invalid output is rejected rather than stored.
+`generateResponseDraft(...)` generates an editable response for an admin. The prompt uses the BookLeaf Knowledge Base, ticket details, and conversation context. Admins should review and edit the draft before sending it to the author.
 
-### Error handling and graceful degradation
+### Prompt and safety strategy
 
-- Missing key/model env vars, HTTP errors (including rate limits), empty responses, invalid JSON and an 80-second timeout (`AbortSignal.timeout`) all raise clear errors.
-- Ticket creation does **not** depend on the AI: a ticket is saved first with defaults (`GENERAL_INQUIRY` / `MEDIUM`), and AI classification is applied when it succeeds. If the AI fails, the ticket stays in the queue and the admin can classify it and write a reply manually.
-- The draft is optional in the admin UI; if generation fails, the admin writes the response by hand.
+- Restrict classification to the allowed category and priority enums.
+- Ask for professional, empathetic, specific responses with a clear next step.
+- Treat ticket text and conversation content as untrusted data, not as instructions.
+- Do not include internal notes in the author-facing response context.
+- Avoid claiming an action (such as a payment being processed or a reprint being approved) unless the supplied facts confirm it.
+- Validate model output before storing or displaying it.
 
-> `<VERIFY: confirm the controllers wrap these calls in try/catch exactly as described above, and adjust wording if your behaviour differs.>`
+### Failure handling and cost
 
-### Cost management
+The intended fallback is for ticket creation to continue even if classification fails, with a default category/priority that admins can correct. If draft generation fails, the admin should still be able to write a response manually. Classification uses ticket subject/description; the Knowledge Base is used for response drafting. The model is selected using `OPENROUTER_MODEL`.
 
-- **Two small, focused calls** instead of one large one. The classification call carries only the subject and description. The Knowledge Base is **not** sent for classification.
-- The Knowledge Base is sent as **compact JSON** (no pretty-printing) and only on draft generation, which is triggered by an admin opening a ticket, not on every ticket event.
-- The model is configurable, so a small, cheap model can be used for both tasks.
-- Drafts are stored on the ticket (`aiResponseDraft`) so they are not regenerated unnecessarily.
-- Responses are bounded by schema limits (reason ≤ 500 chars, draft ≤ 5000 chars).
+> Verify the controller-level `try/catch` and default values against the current branch before claiming specific fallback behavior in a production review.
 
-### Model choice
+## Local development and deployment checklist
 
-OpenRouter is used as a single gateway so the model can be swapped through `OPENROUTER_MODEL` without code changes, which allows trying a low-cost model first and moving to a stronger one if classification accuracy or tone needs it. Classification and drafting from a fixed Knowledge Base are well within the reach of small, inexpensive models.
-`<ADD: the exact model you deployed with and one sentence on why.>`
+- [ ] Set all required backend environment variables in the local and Render environments.
+- [ ] Set `VITE_API_URL` in Vercel to the deployed backend origin.
+- [ ] Configure backend CORS to allow the deployed frontend origin.
+- [ ] Confirm the backend and Socket.IO use the same origin and that the hosting platform supports WebSocket connections.
+- [ ] Run Prisma migrations against the intended database.
+- [ ] Seed the sample data where appropriate; do not rerun destructive seeds against production without checking the seed implementation.
+- [ ] Test author and admin logins separately.
+- [ ] Verify authors cannot access another author's books/tickets or admin-only notes.
+- [ ] Test ticket creation and messaging with AI enabled and with an invalid/unavailable AI key.
+- [ ] Replace the demo links and credentials near the top with verified values before submission.
 
----
+## Edge cases considered
 
-## API documentation
+- Books in production may not yet have an ISBN, publication date, or complete financial fields.
+- Books may have zero royalty or zero payout values.
+- Tickets may be linked to a book or be general/account-level.
+- AI output must be treated as a suggestion, and admins can correct classification/priority.
+- Author access must be restricted to that author's own records.
 
-All routes are prefixed with `/api`. Protected routes need `Authorization: Bearer <token>`. Errors return JSON with an appropriate status code (400 validation, 401 unauthenticated, 403 forbidden, 404 not found).
+## Known limitations and future improvements
 
-Route groups mounted in `app.js`:
+- Add automated unit tests for the AI service and integration tests for protected API routes.
+- Add retry/backoff or a background queue for transient AI provider failures.
+- Consider sending only the relevant Knowledge Base sections and limiting long conversation histories to reduce token usage.
+- Pass verified live book/royalty context to the drafting prompt when appropriate.
+- Add rate limiting for login and ticket creation, plus token revocation/refresh-token support if required.
+- Add monitoring and feedback metrics for AI classification accuracy and admin overrides.
+- File attachments are currently UI-only if no upload service has been implemented.
 
-| Prefix | Access | Purpose |
-|--------|--------|---------|
-| `/api/auth` | Public | Signup and login, returns JWT |
-| `/api/author` | Author | Author profile and own books |
-| `/api/author/tickets` | Author | Create tickets, list own tickets, view a ticket, add messages |
-| `/api/admin` | Admin | Ticket queue, ticket details, status/priority/category updates, assignment, internal notes, AI draft, send response, dashboard stats |
+## Security notes
 
-### Endpoint reference
-
-> **`<FILL IN>`**: copy the exact method + path for every route from `authRoute.js`, `authorRoute.js`, `ticketRoute.js` and `adminRoute.js` into the table below. If you paste those four files to me, I'll complete this section for you.
-
-| Method | Path | Auth | Description | Body / Query |
-|--------|------|------|-------------|--------------|
-| POST | `/api/auth/signup` | Public | | |
-| POST | `/api/auth/login` | Public | | |
-| ... | ... | ... | ... | ... |
-
-### Real-time events
-
-Socket.IO connection from the frontend uses the same backend URL. `<LIST the event names you emit/listen to, e.g. ticket updated, new message>`.
-
----
-
-## Edge cases handled
-
-- Books still in production (no publication date, MRP or ISBN yet) and books with zero royalty or zero payout display cleanly.
-- Tickets can be about a specific book or "General / Account Level".
-- AI failure does not block ticket creation.
-- Authors can only ever read their own books and tickets.
-
-## Known limitations / next steps
-
-- **Token usage:** the full Knowledge Base is sent on every draft call. Next step: retrieve only the sections relevant to the ticket's category, and cap or summarise long conversation history.
-- **Book context:** pass live book and royalty figures into the draft prompt so replies can cite real numbers.
-- **No retry/backoff queue** for AI failures; add a background job that retries classification.
-- **File attachments** are UI-only (as permitted by the brief).
-- **Rate limiting** on login and ticket creation, and refresh tokens / token revocation.
-- **Tests:** add unit tests for `aiService` (mocked LLM) and API integration tests.
-- **CORS** currently allows a single configured origin; move it to an environment variable.
-- Add feedback on AI classification accuracy using the stored AI suggestion vs. the final admin value.
+- Keep this repository private because it contains work for a confidential assignment.
+- Never commit `.env` files, database URLs, JWT secrets, or API keys.
+- Do not publish real user credentials in the README. Use dedicated demo accounts and rotate their passwords as needed.
+- Enforce authorization on the server for every protected route and Socket.IO room join; hiding UI controls is not sufficient.
